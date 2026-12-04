@@ -1,4 +1,4 @@
-# clxtch Optimizer 0.0.1
+# clxtch Optimizer 0.1.2
 
 **clxtch Optimizer** is a Windows desktop utility for checking system health, cleaning caches, changing backed-up performance settings, and managing logon startup entries. It uses Python and CustomTkinter with Windows APIs for system operations.
 
@@ -46,17 +46,35 @@ Temp cleanup covers Windows Temp and the normal current-user Temp folder. A cust
 2. Double-click **BUILD_EXE.bat**, or run it in Command Prompt. It creates `venv`, installs the dependencies, builds the one-file application with an administrator manifest, and moves it beside `main.py`.
 3. Open **clxtch_Optimizer.exe**. For automated builds, run `BUILD_EXE.bat --no-pause`.
 
+The batch launcher runs `scripts/build.ps1` using a process-scoped PowerShell execution policy. The build uses a temporary directory and embeds the app version in Windows file properties.
+
 To run from source after building the environment, use this command:
 
     venv\Scripts\python.exe main.py
 
 ## Verify changes
 
-Run the Windows integration checks in the same environment:
+Run the lint and Windows integration checks in the same environment:
 
+    venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+    venv\Scripts\python.exe -m ruff check main.py optimizer tests
     venv\Scripts\python.exe -m unittest discover -s tests -v
 
 The tests use disposable files, isolated registry keys, and a test process. GitHub Actions runs the tests on Python 3.10 and 3.12 and builds the Windows executable on 3.12.
+
+## Source layout
+
+| File | Responsibility |
+| --- | --- |
+| `main.py` | Startup, UAC elevation, and the application lifetime |
+| `optimizer/ui.py` | Desktop tabs, background operation dispatch, and activity display |
+| `optimizer/cleanup.py` | Cache scanning, file validation, and deletion |
+| `optimizer/processes.py` | Process sampling, CPU caps, app priority, and RAM trimming |
+| `optimizer/settings.py` | Reversible Windows settings and startup entries |
+| `optimizer/windows.py` | Windows API bindings and command execution |
+| `optimizer/monitor.py` | Live telemetry and hardware discovery |
+| `optimizer/core.py` | App metadata and size formatting |
+| `scripts/build.ps1` | PowerShell packaging with executable version metadata |
 
 ## Upload to GitHub
 
